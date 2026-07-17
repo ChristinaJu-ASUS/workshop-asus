@@ -24,7 +24,7 @@ def query_products(
     page: int = 1,
     page_size: int = 20,
 ) -> tuple[list[Product], int]:
-    products = PRODUCTS
+    products = PRODUCTS.copy()
 
     if q is not None:
         query = q.strip().lower()
