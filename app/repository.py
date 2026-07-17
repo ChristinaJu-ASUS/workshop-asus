@@ -1,3 +1,5 @@
+from typing import Literal
+
 from app.models import Product
 
 PRODUCTS = [
@@ -14,6 +16,37 @@ def list_products() -> list[Product]:
     return PRODUCTS.copy()
 
 
+def query_products(
+    *,
+    q: str | None = None,
+    sort: Literal["name", "price"] | None = None,
+    order: Literal["asc", "desc"] = "asc",
+    page: int = 1,
+    page_size: int = 20,
+) -> tuple[list[Product], int]:
+    products = PRODUCTS.copy()
+
+    if q is not None:
+        query = q.strip().lower()
+        if query:
+            products = [
+                product
+                for product in products
+                if query in product.name.lower() or query in product.category.lower()
+            ]
+
+    if sort is not None:
+        reverse = order == "desc"
+        if sort == "name":
+            products = sorted(products, key=lambda product: product.name, reverse=reverse)
+        else:
+            products = sorted(products, key=lambda product: product.price, reverse=reverse)
+
+    total = len(products)
+    start = (page - 1) * page_size
+    end = start + page_size
+    return products[start:end], total
+
+
 def get_product(product_id: int) -> Product | None:
     return next((product for product in PRODUCTS if product.id == product_id), None)
-
